@@ -1,6 +1,7 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
+import { needsPriceConfirmation } from "@lib/util/price-guard"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@medusajs/ui"
@@ -48,6 +49,7 @@ export default function ProductActions({
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
   const countryCode = useParams().countryCode as string
+  const priceOnHold = needsPriceConfirmation(product)
 
   useEffect(() => {
     if (product.variants?.length === 1) {
@@ -96,7 +98,7 @@ export default function ProductActions({
   const inView = useIntersection(actionsRef, "0px")
 
   const handleAddToCart = async () => {
-    if (!selectedVariant?.id) return null
+    if (!selectedVariant?.id || priceOnHold) return null
     setIsAdding(true)
     try {
       await addToCart({
@@ -151,7 +153,7 @@ export default function ProductActions({
 
         <ProductPrice product={product} variant={selectedVariant} />
 
-        <Button
+        {!priceOnHold && <Button
           onClick={handleAddToCart}
           disabled={!inStock || !selectedVariant || !!disabled || isAdding || !isValidVariant}
           variant="primary"
@@ -164,7 +166,7 @@ export default function ProductActions({
             : !inStock || !isValidVariant
               ? "Agotado"
               : "Añadir al carrito"}
-        </Button>
+        </Button>}
 
         <a
           href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`}
@@ -195,6 +197,7 @@ export default function ProductActions({
           isAdding={isAdding}
           show={!inView}
           optionsDisabled={!!disabled || isAdding}
+          priceOnHold={priceOnHold}
         />
       </div>
     </>
