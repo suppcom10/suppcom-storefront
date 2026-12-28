@@ -1,5 +1,6 @@
 
 import { getRegion } from "@lib/data/regions"
+import { HttpTypes } from "@medusajs/types"
 import { listAllCategoryProducts } from "@lib/data/category-products"
 import { matchesCategoryFilter } from "@lib/util/category-filter"
 import { sortProducts } from "@lib/util/sort-products"
@@ -155,6 +156,7 @@ export default async function PaginatedProducts({
   page,
   collectionId,
   categoryId,
+  prefetchedCategoryProducts,
   productsIds,
   countryCode,
   q,
@@ -163,6 +165,7 @@ export default async function PaginatedProducts({
   page: number
   collectionId?: string
   categoryId?: string
+  prefetchedCategoryProducts?: HttpTypes.StoreProduct[]
   productsIds?: string[]
   countryCode: string
   q?: string
@@ -208,12 +211,12 @@ export default async function PaginatedProducts({
   let correctedSearch = false
   let result: Awaited<ReturnType<typeof listProductsWithSort>>
 
-  if (categoryId && searchTerm) {
-    const categoryProducts = await listAllCategoryProducts(countryCode, categoryId)
-    let filtered = categoryProducts.filter((product) =>
-      matchesCategoryFilter(product, searchTerm)
-    )
-    if (!filtered.length) {
+  if (categoryId && prefetchedCategoryProducts) {
+    const categoryProducts = prefetchedCategoryProducts
+    let filtered = searchTerm
+      ? categoryProducts.filter((product) => matchesCategoryFilter(product, searchTerm))
+      : categoryProducts
+    if (searchTerm && !filtered.length) {
       const correctedTerm = correctKnownTerms(searchTerm)
       if (normalizeText(correctedTerm) !== normalizeText(searchTerm)) {
         const alternative = categoryProducts.filter((product) =>
