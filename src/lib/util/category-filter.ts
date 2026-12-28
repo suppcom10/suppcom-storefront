@@ -35,8 +35,6 @@ export function matchesCategoryFilter(
   const commercialName = normalizeCategoryText(String(product.metadata?.suppcom_title || ""))
   const candidate = [name, commercialName, supplierBrand].join(" ")
 
-  if (hasWord(candidate, term) || candidate.includes(term)) return true
-
   const special: Record<string, RegExp> = {
     ASUS: /(?:^| )NB AS(?: |$)|(?:^| )ASUS(?: |$)/,
     HP: /(?:^| )NBW?HP|(?:^| )HP(?: |$)/,
@@ -51,7 +49,8 @@ export function matchesCategoryFilter(
     RYZEN: /(?:^| )RYZEN(?: |$)|(?:^| )AMD(?: |$)/,
     "CORE ULTRA": /(?:^| )CORE ULTRA(?: |$)|(?:^| )ULTRA(?: |$)/,
   }
-  if (special[term]?.test(candidate)) return true
+  if (special[term]) return special[term].test(candidate)
+  if (hasWord(candidate, term) || candidate.includes(term)) return true
   // Generic terms: allow useful technical descriptions as a last resort.
   const text = normalizeCategoryText(product.description || "")
   return hasWord(text, term) || text.includes(term)
