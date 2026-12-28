@@ -31,6 +31,14 @@ jobs:
           done
           echo "No se confirmó despliegue Vercel para este commit."
           exit 1
+      - name: Diagnóstico de DNS y conexión pública
+        continue-on-error: true
+        run: |
+          echo "### Resolución DNS"
+          getent ahostsv4 suppcom.pe || true
+          getent ahostsv6 suppcom.pe || true
+          echo "### HTTP headers (sin credenciales)"
+          curl -Iv --max-time 12 https://suppcom.pe/pe/ 2>&1 | tail -35 || true
       - name: Probar páginas, búsqueda, marcas y paginación
         env:
           SUPPCOM_SITE_URL: https://suppcom.pe
