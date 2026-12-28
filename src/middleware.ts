@@ -128,21 +128,23 @@ export async function middleware(request: NextRequest) {
 
   const countryCode = regionMap && (await getCountryCode(request, regionMap))
 
-  const urlHasCountryCode =
-    countryCode && request.nextUrl.pathname.split("/")[1].includes(countryCode)
+  const urlHasCountryCode = Boolean(
+    countryCode && request.nextUrl.pathname.split("/")[1]?.toLowerCase() === countryCode
+  )
 
-  // if one of the country codes is in the url and the cache id is set, return next
-  if (urlHasCountryCode && cacheIdCookie) {
-    return NextResponse.next()
-  }
-
-  // if one of the country codes is in the url and the cache id is not set, set the cache id and redirect
-  if (urlHasCountryCode && !cacheIdCookie) {
-    response.cookies.set("_medusa_cache_id", cacheId, {
-      maxAge: 60 * 60 * 24,
-    })
-
-    return response
+  // A visitor, search crawler or automated test without cookies should
+  // receive the page immediately. Redirecting the exact same URL just to
+  // set a cookie creates an infinite 307 loop for cookie-less clients.
+  if (urlHasCountryCode) {
+    const nextResponse = NextResponse.next()
+    if (!cacheIdCookie) {
+      nextResponse.cookies.set("_medusa_cache_id", cacheId, {
+        maxAge: 60 * 60 * 24,
+        sameSite: "lax",
+        path: "/",
+      })
+    }
+    return nextResponse
   }
 
   // check if the url is a static asset
