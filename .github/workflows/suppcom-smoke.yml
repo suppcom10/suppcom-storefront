@@ -1,0 +1,17 @@
+name: SUPPCOM - navegación y catálogo
+on:
+  workflow_dispatch:
+jobs:
+  smoke:
+    name: Comprobar páginas públicas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Test navegación, filtros y páginas
+        env:
+          SUPPCOM_SITE_URL: https://suppcom.pe
+        run: node scripts/smoke_suppcom.mjs

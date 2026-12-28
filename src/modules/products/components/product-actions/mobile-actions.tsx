@@ -22,6 +22,7 @@ type MobileActionsProps = {
   isAdding?: boolean
   show: boolean
   optionsDisabled: boolean
+  priceOnHold?: boolean
 }
 
 const MobileActions: React.FC<MobileActionsProps> = ({
@@ -34,6 +35,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   isAdding,
   show,
   optionsDisabled,
+  priceOnHold = false,
 }) => {
   const { state, open, close } = useToggleState()
   const price = getProductPrice({ product, variantId: variant?.id })
@@ -93,7 +95,9 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 )}
               </div>
               <div className="shrink-0 text-right">
-                {selectedPrice ? (
+                {priceOnHold ? (
+                  <p className="text-xs font-bold text-[#B3122D]">Consultar precio</p>
+                ) : selectedPrice ? (
                   <>
                     {selectedPrice.price_type === "sale" && (
                       <p className="text-[10px] text-gray-400 line-through">
@@ -128,7 +132,16 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   </span>
                 </Button>
               )}
-              <Button
+              {priceOnHold ? (
+                <a
+                  href={`https://wa.me/51941325886?text=${encodeURIComponent(`Hola SUPPCOM, deseo cotización actualizada de ${commercialTitle}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 items-center justify-center rounded-md bg-[#25D366] px-3 text-xs font-bold text-white"
+                >
+                  Cotizar por WhatsApp
+                </a>
+              ) : <Button
                 onClick={handleAddToCart}
                 disabled={!inStock || !variant || optionsDisabled}
                 className="h-10 w-full bg-[#242424] text-white hover:bg-[#111111]"
@@ -136,7 +149,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 data-testid="mobile-cart-button"
               >
                 {!variant ? "Elegir variante" : !inStock ? "Agotado" : "Añadir al carrito"}
-              </Button>
+              </Button>}
             </div>
           </div>
         </Transition>

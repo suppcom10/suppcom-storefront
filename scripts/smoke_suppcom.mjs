@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+/**
+ * SUPPCOM public smoke test. No login, no purchases, no side effects.
+ * Run: node scripts/smoke_suppcom.mjs
+ */
+const base = process.env.SUPPCOM_SITE_URL || "https://suppcom.pe"
+const paths = [
+  ["/pe", "Inicio"],
+  ["/pe/store", "Catálogo"],
+  ["/pe/store?page=10", "Catálogo - página 10"],
+  ["/pe/store?q=MSI", "Búsqueda MSI"],
+  ["/pe/categories/laptops", "Laptops"],
+  ["/pe/categories/laptops?q=Lenovo", "Laptops Lenovo"],
+  ["/pe/categories/memorias-ram", "RAM"],
+  ["/pe/categories/memorias-ram?q=DDR5", "RAM DDR5"],
+  ["/pe/categories/almacenamiento", "SSD y HDD"],
+  ["/pe/categories/procesadores", "Procesadores"],
+  ["/pe/categories/tarjetas-de-video", "GPU"],
+  ["/pe/categories/placas-madre", "Placas madre"],
+  ["/pe/categories/computadoras", "Computadoras"],
+  ["/pe/categories/monitores", "Monitores"],
+  ["/pe/cart", "Carrito"],
+  ["/pe/products/sc-me16ghp2e2m732", "RAM HP 16GB - precio por verificar"],
+]
+
+const results = []
+for (const [path, label] of paths) {
+  try {
+    const response = await fetch(base + path, {
+      redirect: "follow",
+      headers: { "User-Agent": "SUPPCOM-Smoke-2026/1.0" },
+      signal: AbortSignal.timeout(20000),
+    })
+    const text = await response.text()
+    const errors = []
+    if (response.status >= 400) errors.push("HTTP_" + response.status)
+    if (/Application error: a server-side exception/i.test(text)) errors.push("NEXT_SERVER_ERROR")
+    if (path.includes("/categories/") && !text.includes("category-page-title")) {
+      errors.push("CATEGORY_MARKUP_NOT_FOUND")
+    }
+    if (path.includes("/products/") && /precio.*120[.,]39/i.test(text)) {
+      errors.push("OLD_RAM_PRICE_STILL_VISIBLE")
+    }
+    if (path.includes("/store?page=10") && !text.includes("products-list")) {
+      errors.push("CATALOG_PAGE_10_EMPTY")
+    }
+    const ok = errors.length === 0
+    results.push({ label, path, status: response.status, ok, errors })
+    console.log(ok ? "OK " : "FAIL", response.status, label, errors.join(", "))
+  } catch (error) {
+    results.push({ label, path, ok: false, errors: [String(error)] })
+    console.log("FAIL", label, String(error))
+  }
+}
+
+const totalFailures = results.filter((r) => !r.ok).length
+console.log("\n=== SUPPCOM PUBLIC SMOKE ===")
+console.log("Páginas:", results.length, "Fallos:", totalFailures)
+console.log(JSON.stringify(results, null, 2))
+process.exit(totalFailures > 0 ? 1 : 0)

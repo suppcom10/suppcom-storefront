@@ -223,7 +223,7 @@ export default function ProductTemplate({
   const specs = getSpecifications(product)
   const variant = product.variants?.[0]
   // Disponibilidad orientativa de Medusa; la verificación real se indica en metadata.
-  const availabilityKnown = (product.variants || []).some(
+  const medusaAvailability = (product.variants || []).some(
     (item) =>
       item.allow_backorder ||
       item.manage_inventory === false ||
@@ -232,6 +232,7 @@ export default function ProductTemplate({
   const stockVerified =
     product.metadata?.stock_verified === true ||
     typeof product.metadata?.stock_verified_at === "string"
+  const availabilityKnown = stockVerified && medusaAvailability
   const internalSupplierSku = variant?.sku
   const savedPublicCode = product.metadata?.suppcom_sku
   const publicCode =
@@ -442,16 +443,16 @@ export default function ProductTemplate({
                 <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-[#FFF5F7] to-white px-4 py-3">
                   <div>
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E6003D]">
-                      Precio Online SUPPCOM
+                      Precio referencial SUPPCOM
                     </p>
                     <p className="mt-0.5 text-[11px] text-gray-500">
-                      Precio en soles · Incluye IGV (18%){stockVerified && availabilityKnown ? " · Stock verificado" : ""}
+                      Precio en soles · IGV incluido · Confirmar vigencia
                     </p>
                   </div>
 
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${availabilityKnown ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600"}`}>
                     <span className={`h-2 w-2 rounded-full ${availabilityKnown ? "bg-emerald-500" : "bg-gray-400"}`} />
-                    {availabilityKnown ? "Disponible" : "Consultar stock"}
+                    {availabilityKnown ? "Stock verificado" : "Consultar disponibilidad"}
                   </span>
                 </div>
 
@@ -472,17 +473,11 @@ export default function ProductTemplate({
                   {/* Mostrar solamente si estos medios de pago están habilitados en SUPPCOM */}
                   <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/80 p-3">
                     <p className="text-[11px] font-semibold text-gray-700">
-                      Medios de pago aceptados:
+                      Opciones de pago a coordinar:
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <span className="rounded border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-bold text-gray-700">
-                        Transferencia BCP / Interbank
-                      </span>
-                      <span className="rounded border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-800">
-                        Yape / Plin
-                      </span>
-                      <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800">
-                        Tarjetas Visa / Mastercard
+                        Transferencia bancaria previa verificación
                       </span>
                     </div>
                   </div>
@@ -500,7 +495,7 @@ export default function ProductTemplate({
                         ✓
                       </span>
                       <div>
-                        <p className="font-semibold text-gray-900">Garantía oficial en Perú</p>
+                        <p className="font-semibold text-gray-900">Garantía según fabricante y producto</p>
                         <p className="text-[11px] text-gray-500">
                           Atención y soporte de SUPPCOM en Perú
                         </p>
@@ -512,7 +507,7 @@ export default function ProductTemplate({
                         ✓
                       </span>
                       <div>
-                        <p className="font-semibold text-gray-900">Compra 100% protegida</p>
+                        <p className="font-semibold text-gray-900">Atención durante tu compra</p>
                         <p className="text-[11px] text-gray-500">
                           Priorizamos equipos de calidad, información clara y atención durante tu compra.
                         </p>

@@ -1,110 +1,95 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+const banners = [
+  {
+    href: "/categories/computadoras",
+    eyebrow: "Trabajo y gaming",
+    title: "Computadoras de escritorio",
+    description: "Equipos completos, PC y soluciones para tu espacio de trabajo.",
+    cta: "Explorar computadoras",
+    image: "/images/banner-pc.png",
+    background: "from-neutral-950 via-neutral-900 to-neutral-800",
+    foreground: "text-white",
+    muted: "text-neutral-300",
+    ctaStyle: "bg-white text-neutral-900",
+  },
+  {
+    href: "/categories/laptops",
+    eyebrow: "Portátiles",
+    title: "Laptops por marca",
+    description: "HP, Lenovo, ASUS, Acer y más. Elige una marca y compara modelos.",
+    cta: "Elegir marca",
+    image: "/images/banner-laptop.png",
+    background: "from-[#E31837] via-[#d6132f] to-[#980e28]",
+    foreground: "text-white",
+    muted: "text-red-50",
+    ctaStyle: "bg-white text-[#B3122D]",
+  },
+  {
+    href: "/categories/memorias-ram",
+    eyebrow: "Actualiza tu PC",
+    title: "Memorias RAM",
+    description: "DDR4 y DDR5 para laptops y computadoras de escritorio.",
+    cta: "Ver memorias",
+    image: "/images/banner-upgrade.png",
+    background: "from-[#F1F4F8] via-white to-neutral-100",
+    foreground: "text-neutral-950",
+    muted: "text-neutral-600",
+    ctaStyle: "bg-[#E31837] text-white",
+  },
+  {
+    href: "/categories/almacenamiento",
+    eyebrow: "Más velocidad",
+    title: "Discos SSD y almacenamiento",
+    description: "Encuentra SSD NVMe, SATA y discos de gran capacidad.",
+    cta: "Ver almacenamiento",
+    image: "/images/banner-upgrade.png",
+    background: "from-[#FFF5F2] via-white to-[#FFF2DB]",
+    foreground: "text-neutral-950",
+    muted: "text-neutral-600",
+    ctaStyle: "bg-neutral-900 text-white",
+  },
+] as const
+
 export default function PromoBanners() {
   return (
-    <div className="content-container my-10 px-4 max-w-7xl mx-auto">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* Banner 1: PC Custom */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-6 text-white flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 group border border-neutral-800 min-h-[220px]">
-          <div className="z-10 max-w-[60%]">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#F5B800] bg-neutral-800/90 px-2.5 py-1 rounded-md">
-              A Medida
+    <section
+      className="content-container my-8 max-w-7xl px-4"
+      aria-labelledby="suppcom-promos-heading"
+    >
+      <h2 id="suppcom-promos-heading" className="mb-4 text-lg font-bold text-neutral-900">
+        Encuentra justo lo que necesitas
+      </h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {banners.map((banner) => (
+          <LocalizedClientLink
+            key={banner.href}
+            href={banner.href}
+            aria-label={`Explorar ${banner.title}`}
+            className={`group relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-gradient-to-br p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E31837] ${banner.background} ${banner.foreground}`}
+          >
+            <div className="relative z-10 max-w-[70%]">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-80">
+                {banner.eyebrow}
+              </span>
+              <h3 className="mt-3 text-lg font-bold leading-snug">{banner.title}</h3>
+              <p className={`mt-2 text-xs leading-relaxed ${banner.muted}`}>
+                {banner.description}
+              </p>
+            </div>
+            <span className={`relative z-10 mt-4 w-fit rounded-lg px-3 py-2 text-xs font-bold transition-transform group-hover:translate-x-0.5 ${banner.ctaStyle}`}>
+              {banner.cta} →
             </span>
-            <h3 className="text-xl font-bold mt-3 leading-tight group-hover:text-amber-400 transition-colors">
-              Ensamblaje & <br />PC Custom Gamer
-            </h3>
-            <p className="text-xs text-neutral-400 mt-2 leading-relaxed">
-              Intel Core Ultra y AMD Ryzen con pruebas de estrés y garantía.
-            </p>
-          </div>
-
-          <div className="mt-6 z-10">
-            <LocalizedClientLink
-              href="/store"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#E31837] hover:bg-[#c9122e] px-4 py-2 rounded-lg transition-colors shadow-sm"
-            >
-              Cotizar Setup →
-            </LocalizedClientLink>
-          </div>
-
-          {/* Imagen PC Gamer */}
-          <div className="absolute right-1 bottom-1 w-36 h-36 sm:w-40 sm:h-40 z-0 pointer-events-none group-hover:scale-105 transition-transform duration-300">
             <img
-              src="/images/banner-pc.png"
-              alt="PC Gamer"
-              className="w-full h-full object-contain"
+              src={banner.image}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="pointer-events-none absolute -bottom-1 -right-3 h-36 w-36 object-contain opacity-90 transition-transform group-hover:scale-105"
             />
-          </div>
-        </div>
-
-        {/* Banner 2: Laptops */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E31837] via-[#d6132f] to-[#990c20] p-6 text-white flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 group min-h-[220px]">
-          <div className="z-10 max-w-[60%]">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-neutral-900 bg-white px-2.5 py-1 rounded-md">
-              Portátiles
-            </span>
-            <h3 className="text-xl font-bold mt-3 leading-tight">
-              Laptops Corporativas <br />y de Rendimiento
-            </h3>
-            <p className="text-xs text-red-100 mt-2 leading-relaxed">
-              Equipos sellados, SSD NVMe ultrarrápido y listas para trabajar.
-            </p>
-          </div>
-
-          <div className="mt-6 z-10">
-            <LocalizedClientLink
-              href="/store"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-900 bg-white hover:bg-neutral-100 px-4 py-2 rounded-lg transition-colors shadow-sm"
-            >
-              Ver Modelos →
-            </LocalizedClientLink>
-          </div>
-
-          {/* Imagen Laptop */}
-          <div className="absolute right-1 bottom-1 w-36 h-36 sm:w-40 sm:h-40 z-0 pointer-events-none group-hover:scale-105 transition-transform duration-300">
-            <img
-              src="/images/banner-laptop.png"
-              alt="Laptops"
-              className="w-full h-full object-contain"
-            />
-          </div>
-        </div>
-
-        {/* Banner 3: Upgrades */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-50 to-neutral-100 border border-neutral-200/90 p-6 text-neutral-900 flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 group min-h-[220px]">
-          <div className="z-10 max-w-[60%]">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-neutral-700 bg-neutral-200 px-2.5 py-1 rounded-md">
-              Potencia tu equipo
-            </span>
-            <h3 className="text-xl font-bold mt-3 leading-tight group-hover:text-[#E31837] transition-colors">
-              Upgrade de Discos SSD <br />y Memorias RAM
-            </h3>
-            <p className="text-xs text-neutral-500 mt-2 leading-relaxed">
-              DDR4, DDR5 y NVMe Gen4 para acelerar tu máquina al instante.
-            </p>
-          </div>
-
-          <div className="mt-6 z-10">
-            <LocalizedClientLink
-              href="/store"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 px-4 py-2 rounded-lg transition-colors shadow-sm"
-            >
-              Ver Componentes →
-            </LocalizedClientLink>
-          </div>
-
-          {/* Imagen SSD & RAM */}
-          <div className="absolute right-1 bottom-1 w-36 h-36 sm:w-40 sm:h-40 z-0 pointer-events-none group-hover:scale-105 transition-transform duration-300">
-            <img
-              src="/images/banner-upgrade.png"
-              alt="Upgrade SSD y RAM"
-              className="w-full h-full object-contain"
-            />
-          </div>
-        </div>
-
+          </LocalizedClientLink>
+        ))}
       </div>
-    </div>
+    </section>
   )
 }

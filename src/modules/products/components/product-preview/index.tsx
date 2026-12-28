@@ -3,6 +3,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { needsPriceConfirmation } from "@lib/util/price-guard"
 
 // Approved storefront copy keyed by the existing catalog handles.
 const campaignCardCopy: ReadonlyMap<string, { title: string; summary: string }> = new Map([
@@ -110,6 +111,7 @@ export default async function ProductPreview({
   const summary =
     campaign?.summary ?? (ramDetails ? "" : technicalSummary(product))
   const price = getProductPrice({ product }).cheapestPrice
+  const priceOnHold = needsPriceConfirmation(product)
 
   return (
     <LocalizedClientLink
@@ -186,11 +188,11 @@ export default async function ProductPreview({
 
           <div className="mt-auto pt-3">
             <p className="mb-2 text-[10px] font-medium text-neutral-500">
-              Consultar disponibilidad
+              {priceOnHold ? "Cotización actualizada por WhatsApp" : "Consultar disponibilidad"}
             </p>
             <div className="flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
               <div className="min-w-0 text-sm font-extrabold text-neutral-950 sm:text-base">
-                {price ? <PreviewPrice price={price} /> : (
+                {priceOnHold ? <span className="text-xs font-bold text-[#B3122D]">Precio por confirmar</span> : price ? <PreviewPrice price={price} /> : (
                   <span className="text-xs font-medium text-neutral-500">Consultar precio</span>
                 )}
               </div>
