@@ -59,7 +59,7 @@ for (const [path, label] of paths) {
       errors.push("CATALOG_PAGE_10_EMPTY")
     }
     if (path.includes("/categories/laptops") && errors.length) {
-      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([\\s\\S]*?)<\\/h3>/g)]
+      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\/h3>/g)]
         .slice(0, 8)
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
       console.log("LAPTOP_DIAGNOSTIC", JSON.stringify({ path, titles, productsList: text.includes("products-list"), noResults: text.includes("No encontramos productos para") }))
