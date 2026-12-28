@@ -20,6 +20,8 @@ const RefinementList = ({ sortBy, 'data-testid': dataTestId }: RefinementListPro
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams)
       params.set(name, value)
+      // Sorting changes the result order; start from page one.
+      params.delete("page")
 
       return params.toString()
     },
@@ -32,7 +34,7 @@ const RefinementList = ({ sortBy, 'data-testid': dataTestId }: RefinementListPro
   }
 
   return (
-    <div className="flex small:flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:min-w-[250px] small:ml-[1.675rem]">
+    <div className="mb-5 flex w-full flex-wrap gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 small:mb-0 small:w-[190px] small:flex-col small:gap-3">
       <SortProducts sortBy={sortBy} setQueryParams={setQueryParams} data-testid={dataTestId} />
     </div>
   )
