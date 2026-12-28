@@ -1,5 +1,8 @@
 
 import { getRegion } from "@lib/data/regions"
+import { listAllCategoryProducts } from "@lib/data/category-products"
+import { matchesCategoryFilter } from "@lib/util/category-filter"
+import { sortProducts } from "@lib/util/sort-products"
 import { listProductsWithSort } from "@lib/data/products"
 import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
@@ -200,37 +203,59 @@ export default async function PaginatedProducts({
     queryParams.q = searchTerm
   }
 
-  let result = await listProductsWithSort({
-    page,
-    queryParams,
-    sortBy,
-    countryCode,
-  })
-
+  // Medusa may return no results when q is combined with category_id.
+  // Scope by actual category membership first; search and paginate that set.
   let correctedSearch = false
+  let result: Awaited<ReturnType<typeof listProductsWithSort>>
 
-  // Si no hay coincidencias, probar una corrección
-  // conservadora de marcas y términos conocidos.
-  if (searchTerm && result.response.products.length === 0) {
-    const correctedTerm = correctKnownTerms(searchTerm)
+  if (categoryId && searchTerm) {
+    const categoryProducts = await listAllCategoryProducts(countryCode, categoryId)
+    let filtered = categoryProducts.filter((product) =>
+      matchesCategoryFilter(product, searchTerm)
+    )
+    if (!filtered.length) {
+      const correctedTerm = correctKnownTerms(searchTerm)
+      if (normalizeText(correctedTerm) !== normalizeText(searchTerm)) {
+        const alternative = categoryProducts.filter((product) =>
+          matchesCategoryFilter(product, correctedTerm)
+        )
+        if (alternative.length) {
+          filtered = alternative
+          correctedSearch = true
+        }
+      }
+    }
+    const ordered = sortProducts([...filtered], sortBy || "created_at")
+    const offset = (Math.max(page, 1) - 1) * PRODUCT_LIMIT
+    result = {
+      response: {
+        products: ordered.slice(offset, offset + PRODUCT_LIMIT),
+        count: ordered.length,
+      },
+      nextPage: offset + PRODUCT_LIMIT < ordered.length ? page + 1 : null,
+      queryParams,
+    }
+  } else {
+    result = await listProductsWithSort({
+      page,
+      queryParams,
+      sortBy,
+      countryCode,
+    })
 
-    if (
-      normalizeText(correctedTerm) !==
-      normalizeText(searchTerm)
-    ) {
-      const correctedResult = await listProductsWithSort({
-        page,
-        queryParams: {
-          ...queryParams,
-          q: correctedTerm,
-        },
-        sortBy,
-        countryCode,
-      })
-
-      if (correctedResult.response.products.length > 0) {
-        result = correctedResult
-        correctedSearch = true
+    if (searchTerm && result.response.count === 0) {
+      const correctedTerm = correctKnownTerms(searchTerm)
+      if (normalizeText(correctedTerm) !== normalizeText(searchTerm)) {
+        const correctedResult = await listProductsWithSort({
+          page,
+          queryParams: { ...queryParams, q: correctedTerm },
+          sortBy,
+          countryCode,
+        })
+        if (correctedResult.response.count > 0) {
+          result = correctedResult
+          correctedSearch = true
+        }
       }
     }
   }
@@ -278,7 +303,7 @@ export default async function PaginatedProducts({
         >
           <h2 className="text-lg font-semibold text-neutral-900">
             {searchTerm
-              ? `No encontramos productos para "${searchTerm}".`
+              ? `No encontramos productos para "${searchTerm}" en esta selección.`
               : "No hay productos disponibles."}
           </h2>
 
@@ -290,8 +315,7 @@ export default async function PaginatedProducts({
               </p>
 
               <p>
-                También puedes buscar términos como
-                Lenovo, ASUS, Ryzen, Intel, GeForce o SSD.
+                Elige otra marca o vuelve a mostrar todos los productos de la categoría.
               </p>
             </div>
           )}
