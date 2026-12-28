@@ -40,7 +40,17 @@ for (const [path, label] of paths) {
     if (path.includes("/categories/") && !text.includes("category-page-title")) {
       errors.push("CATEGORY_MARKUP_NOT_FOUND")
     }
-    if (path === "/pe/categories/laptops" && !text.includes("products-list")) {
+    if (path === "/pe/categories/laptops") {
+      console.log("LAPTOP_BASE_DIAGNOSTIC", JSON.stringify({
+        hasProductsList: text.includes("products-list"),
+        noProducts: text.includes("No hay productos disponibles"),
+        visibleASUSFilter: text.includes("q=ASUS"),
+        visibleHPFilter: text.includes("q=HP"),
+        previewTitleCount: (text.match(/data-testid="product-title"/g) || []).length,
+        previewContexts: [...text.matchAll(/data-testid="product-title"/g)].slice(0,3).map((match) => text.slice(match.index,match.index + 220)),
+      }))
+    }
+    if (path === "/pe/categories/laptops" && (!text.includes("products-list") || text.includes("No hay productos disponibles"))) {
       errors.push("LAPTOP_CATEGORY_HAS_NO_PRODUCTS")
     }
     if (path.includes("/categories/laptops?q=ASUS") &&
@@ -62,7 +72,7 @@ for (const [path, label] of paths) {
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\/h3>/g)]
         .slice(0, 8)
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
-      console.log("LAPTOP_DIAGNOSTIC", JSON.stringify({ path, titles, productsList: text.includes("products-list"), noResults: text.includes("No encontramos productos para") }))
+      console.log("LAPTOP_DIAGNOSTIC", JSON.stringify({ path, titles, productsList: text.includes("products-list"), noResults: text.includes("No encontramos productos para"), excerpt: text.slice(Math.max(0, text.indexOf("Mostrando productos relacionados")), text.indexOf("Mostrando productos relacionados") + 650) }))
     }
     const ok = errors.length === 0
     results.push({ label, path, status: response.status, ok, errors })
