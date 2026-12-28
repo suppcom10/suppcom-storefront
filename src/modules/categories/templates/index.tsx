@@ -66,9 +66,8 @@ export default async function CategoryTemplate({
 
   const basePath = `/categories/${category.handle}`
   const guide = categoryGuides[category.handle ?? ""]
-  const categoryProducts = guide
-    ? await listAllCategoryProducts(countryCode, category.id)
-    : []
+  const assignedIds = (category.products || []).map((product) => product.id).filter(Boolean)
+  const categoryProducts = await listAllCategoryProducts(countryCode, category.id, assignedIds)
   const visibleOptions = guide?.options.filter((option) =>
     categoryProducts.some((product) => matchesCategoryFilter(product, option))
   ) ?? []
@@ -165,6 +164,7 @@ export default async function CategoryTemplate({
               page={pageNumber}
               q={activeQuery}
               categoryId={category.id}
+              prefetchedCategoryProducts={categoryProducts}
               countryCode={countryCode}
             />
           </Suspense>
