@@ -58,8 +58,9 @@ for (const [path, label] of paths) {
     results.push({ label, path, status: response.status, ok, errors })
     console.log(ok ? "OK " : "FAIL", response.status, label, errors.join(", "))
   } catch (error) {
-    results.push({ label, path, ok: false, errors: [String(error)] })
-    console.log("FAIL", label, String(error))
+    const message = String(error) + (error?.cause ? " | cause: " + String(error.cause) + " | code: " + String(error.cause.code || "") : "")
+    results.push({ label, path, ok: false, errors: [message] })
+    console.log("FAIL", label, message)
   }
 }
 
