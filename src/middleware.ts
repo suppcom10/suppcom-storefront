@@ -104,6 +104,18 @@ async function getCountryCode(
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
+  // Preserve existing product links after SUPPCOM removes the supplier name
+  // from imported product handles. No external API or secret is required.
+  const legacyProduct = request.nextUrl.pathname.match(
+    /^\/(?:([a-z]{2})\/)?products\/deltron-([a-z0-9-]+)\/?$/i
+  )
+  if (legacyProduct) {
+    const [, regionPrefix, skuPart] = legacyProduct
+    const newUrl = request.nextUrl.clone()
+    newUrl.pathname = `${regionPrefix ? `/${regionPrefix}` : ""}/products/sc-${skuPart.toLowerCase()}`
+    return NextResponse.redirect(newUrl, 308)
+  }
+
   let redirectUrl = request.nextUrl.href
 
   let response = NextResponse.redirect(redirectUrl, 307)
