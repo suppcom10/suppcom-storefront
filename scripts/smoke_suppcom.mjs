@@ -40,6 +40,9 @@ for (const [path, label] of paths) {
     if (path.includes("/categories/") && !text.includes("category-page-title")) {
       errors.push("CATEGORY_MARKUP_NOT_FOUND")
     }
+    if (path === "/pe/categories/laptops" && !text.includes("products-list")) {
+      errors.push("LAPTOP_CATEGORY_HAS_NO_PRODUCTS")
+    }
     if (path.includes("/categories/laptops?q=ASUS") &&
       (/No encontramos productos para/i.test(text) || !text.includes("products-list"))) {
       errors.push("ASUS_CATEGORY_FILTER_EMPTY")
@@ -48,11 +51,18 @@ for (const [path, label] of paths) {
       (/No encontramos productos para/i.test(text) || !text.includes("products-list"))) {
       errors.push("HP_CATEGORY_FILTER_EMPTY")
     }
-    if (path.includes("/products/") && /precio.*120[.,]39/i.test(text)) {
-      errors.push("OLD_RAM_PRICE_STILL_VISIBLE")
+    if (path.includes("/products/sc-me16ghp2e2m732") &&
+      !text.includes("Precio por confirmar con SUPPCOM")) {
+      errors.push("UNVERIFIED_RAM_PRICE_NOT_BLOCKED")
     }
     if (path.includes("/store?page=10") && !text.includes("products-list")) {
       errors.push("CATALOG_PAGE_10_EMPTY")
+    }
+    if (path.includes("/categories/laptops") && errors.length) {
+      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([\\s\\S]*?)<\\/h3>/g)]
+        .slice(0, 8)
+        .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
+      console.log("LAPTOP_DIAGNOSTIC", JSON.stringify({ path, titles, productsList: text.includes("products-list"), noResults: text.includes("No encontramos productos para") }))
     }
     const ok = errors.length === 0
     results.push({ label, path, status: response.status, ok, errors })
