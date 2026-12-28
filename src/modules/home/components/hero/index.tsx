@@ -3,6 +3,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 const categories = [
   {
     name: "Laptops",
+    href: "/categories/laptops",
     badge: "Portátiles & Workstation",
     color: "hover:border-[#E31837] hover:shadow-red-500/10 text-neutral-800 hover:text-[#E31837]",
     iconBg: "group-hover:bg-red-50 group-hover:text-[#E31837]",
@@ -13,7 +14,8 @@ const categories = [
     ),
   },
   {
-    name: "PC Armadas",
+    name: "Computadoras",
+    href: "/categories/computadoras",
     badge: "Gamer, Estudio & Trabajo",
     color: "hover:border-amber-500 hover:shadow-amber-500/10 text-neutral-800 hover:text-amber-600",
     iconBg: "group-hover:bg-amber-50 group-hover:text-amber-600",
@@ -25,6 +27,7 @@ const categories = [
   },
   {
     name: "Procesadores",
+    href: "/categories/procesadores",
     badge: "Ryzen & Intel Core",
     color: "hover:border-blue-500 hover:shadow-blue-500/10 text-neutral-800 hover:text-blue-600",
     iconBg: "group-hover:bg-blue-50 group-hover:text-blue-600",
@@ -36,6 +39,7 @@ const categories = [
   },
   {
     name: "Tarjetas de Video",
+    href: "/categories/tarjetas-de-video",
     badge: "GeForce RTX & RX",
     color: "hover:border-violet-500 hover:shadow-violet-500/10 text-neutral-800 hover:text-violet-600",
     iconBg: "group-hover:bg-violet-50 group-hover:text-violet-600",
@@ -46,8 +50,9 @@ const categories = [
     ),
   },
   {
-    name: "Memorias & SSD",
-    badge: "DDR4 / DDR5 & NVMe",
+    name: "Memorias RAM",
+    href: "/categories/memorias-ram",
+    badge: "DDR4 · DDR5 · SO-DIMM",
     color: "hover:border-emerald-500 hover:shadow-emerald-500/10 text-neutral-800 hover:text-emerald-600",
     iconBg: "group-hover:bg-emerald-50 group-hover:text-emerald-600",
     icon: (
@@ -57,8 +62,9 @@ const categories = [
     ),
   },
   {
-    name: "Periféricos",
-    badge: "Setup, Pantallas & Audio",
+    name: "Almacenamiento SSD",
+    href: "/categories/almacenamiento",
+    badge: "NVMe · SATA · HDD",
     color: "hover:border-orange-500 hover:shadow-orange-500/10 text-neutral-800 hover:text-orange-600",
     iconBg: "group-hover:bg-orange-50 group-hover:text-orange-600",
     icon: (
@@ -140,7 +146,7 @@ export default function Hero() {
           {categories.map((cat) => (
             <LocalizedClientLink
               key={cat.name}
-              href="/store"
+              href={cat.href}
               className={`group relative flex flex-col items-center text-center p-3.5 rounded-xl bg-white border border-neutral-200/80 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer overflow-hidden ${cat.color}`}
             >
               <div className={`w-11 h-11 flex items-center justify-center rounded-xl bg-neutral-50 text-neutral-600 group-hover:scale-110 transition-all duration-200 mb-2 ${cat.iconBg}`}>
