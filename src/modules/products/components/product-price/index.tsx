@@ -1,6 +1,7 @@
 import { clx } from "@medusajs/ui"
 
 import { getProductPrice } from "@lib/util/get-product-price"
+import { needsPriceConfirmation } from "@lib/util/price-guard"
 import { HttpTypes } from "@medusajs/types"
 
 export default function ProductPrice({
@@ -16,6 +17,10 @@ export default function ProductPrice({
   })
 
   const selectedPrice = variant ? variantPrice : cheapestPrice
+
+  if (needsPriceConfirmation(product)) {
+    return <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Precio por confirmar con SUPPCOM · Solicita una cotización actualizada por WhatsApp.</div>
+  }
 
   if (!selectedPrice) {
     return <div className="block w-32 h-9 bg-gray-100 animate-pulse" />
