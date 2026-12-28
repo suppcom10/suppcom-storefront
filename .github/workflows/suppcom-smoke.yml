@@ -1,17 +1,37 @@
-name: SUPPCOM - navegación y catálogo
+name: SUPPCOM - prueba de navegación real
+
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
 jobs:
   smoke:
-    name: Comprobar páginas públicas
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Test navegación, filtros y páginas
+      - name: Confirmar despliegue Vercel del commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for attempt in $(seq 1 24); do
+            STATE=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" | node -e "let s='';process.stdin.on('data',x=>s+=x);process.stdin.on('end',()=>{const d=JSON.parse(s);const v=(d.statuses||[]).filter(x=>String(x.context||'').toLowerCase().includes('vercel')); console.log(v.length?v[0].state:'pending')})")
+            echo "Vercel status: $STATE"
+            if [ "$STATE" = "success" ]; then exit 0; fi
+            if [ "$STATE" = "failure" ] || [ "$STATE" = "error" ]; then exit 1; fi
+            sleep 15
+          done
+          echo "No se confirmó despliegue Vercel para este commit."
+          exit 1
+      - name: Probar páginas, búsqueda, marcas y paginación
         env:
           SUPPCOM_SITE_URL: https://suppcom.pe
         run: node scripts/smoke_suppcom.mjs
