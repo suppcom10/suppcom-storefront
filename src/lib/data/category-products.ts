@@ -7,7 +7,8 @@ import { listProducts } from "./products"
 // This also allows the UI to hide choices that actually have zero products.
 export const listAllCategoryProducts = cache(async (
   countryCode: string,
-  categoryId: string
+  categoryId: string,
+  assignedProductIds: string[] = []
 ): Promise<HttpTypes.StoreProduct[]> => {
   const limit = 100
   const query = { category_id: [categoryId], limit, order: "-created_at" }
@@ -30,6 +31,21 @@ export const listAllCategoryProducts = cache(async (
       )
     )
     for (const batch of batches) {
+      products.push(...batch.response.products)
+    }
+  }
+
+  // If the Medusa store category_id filter yields nothing, use the
+  // category\u0027s assigned product association IDs returned by the categories API.
+  // This avoids silently showing an empty category after a successful import.
+  if (!products.length && assignedProductIds.length) {
+    for (let start = 0; start < assignedProductIds.length; start += 100) {
+      const ids = assignedProductIds.slice(start, start + 100)
+      const batch = await listProducts({
+        pageParam: 1,
+        countryCode,
+        queryParams: { id: ids, limit: 100 },
+      })
       products.push(...batch.response.products)
     }
   }
