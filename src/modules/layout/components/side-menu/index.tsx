@@ -12,7 +12,7 @@ import { Locale } from "@lib/data/locales"
 const hardwareCategories = [
   {
     name: "Laptops",
-    href: "/store",
+    href: "/categories/laptops",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -21,7 +21,7 @@ const hardwareCategories = [
   },
   {
     name: "PC Armadas",
-    href: "/store",
+    href: "/categories/computadoras",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zm4 4h6m-6 4h6m-6 4h2" />
@@ -30,7 +30,7 @@ const hardwareCategories = [
   },
   {
     name: "Procesadores (CPU)",
-    href: "/store",
+    href: "/categories/procesadores",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 7h10v10H7V7z" />
@@ -39,7 +39,7 @@ const hardwareCategories = [
   },
   {
     name: "Placas Madre",
-    href: "/store",
+    href: "/categories/placas-madre",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm4 3h2m-2 3h2m-2 3h2m4-6h2m-2 3h2" />
@@ -48,7 +48,7 @@ const hardwareCategories = [
   },
   {
     name: "Tarjetas de Video (GPU)",
-    href: "/store",
+    href: "/categories/tarjetas-de-video",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8h16M4 16h16M7 12h2m4 0h2" />
@@ -57,7 +57,7 @@ const hardwareCategories = [
   },
   {
     name: "Memorias RAM",
-    href: "/store",
+    href: "/categories/memorias-ram",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16v12H4V6zm3 4v4m3-4v4m3-4v4m3-4v4" />
@@ -66,7 +66,7 @@ const hardwareCategories = [
   },
   {
     name: "Discos Sólidos (SSD)",
-    href: "/store",
+    href: "/categories/almacenamiento",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 8h14M5 12h14M5 16h14" />
@@ -75,7 +75,7 @@ const hardwareCategories = [
   },
   {
     name: "Periféricos y Accesorios",
-    href: "/store",
+    href: "/categories/perifericos-audio",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m-4-8h8" />
