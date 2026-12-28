@@ -20,7 +20,7 @@ const hardwareCategories = [
     ),
   },
   {
-    name: "PC Armadas",
+    name: "Computadoras",
     href: "/categories/computadoras",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,7 +65,7 @@ const hardwareCategories = [
     ),
   },
   {
-    name: "Discos Sólidos (SSD)",
+    name: "Almacenamiento (SSD y HDD)",
     href: "/categories/almacenamiento",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,6 +82,24 @@ const hardwareCategories = [
       </svg>
     ),
   },
+  ...[
+    ["Monitores", "monitores"],
+    ["Impresión", "impresion"],
+    ["Redes y Conectividad", "redes-conectividad"],
+    ["Energía y UPS", "energia-ups"],
+    ["Software y Licencias", "software-licencias"],
+    ["Servidores y Empresas", "servidores-empresas"],
+    ["Otros Productos", "otros-productos"],
+  ].map(([name, handle]) => ({
+    name,
+    href: `/categories/${handle}`,
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 5h16v14H4V5zm4 5h8m-8 4h5" />
+      </svg>
+    ),
+  })),
+
 ]
 
 type SideMenuProps = {
@@ -177,7 +195,7 @@ export default function SideMenu({ regions, locales, currentLocale }: SideMenuPr
                           </div>
                         </div>
 
-                        {/* Categorías de Hardware */}
+                        {/* Categorías de productos */}
                         <div className="pt-4">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                             Categorías de Hardware

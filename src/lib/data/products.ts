@@ -111,34 +111,68 @@ export const listProductsWithSort = async ({
   queryParams?: HttpTypes.FindParams & HttpTypes.StoreProductParams
 }> => {
   const limit = queryParams?.limit || 12
-  const currentPage = Math.max(page, 1)
+  const currentPage = Math.max(1, page)
 
-  const {
-    response: { products, count },
-  } = await listProducts({
+  // IMPORTANT: the old implementation always fetched the first 100 products.
+  // Pagination above page 9 therefore rendered empty grids for a 3300+ item catalog.
+  // Let Medusa paginate by offset for the normal chronological view.
+  if (sortBy === "created_at") {
+    const result = await listProducts({
+      pageParam: currentPage,
+      queryParams: {
+        ...queryParams,
+        limit,
+        order: "-created_at",
+      },
+      countryCode,
+    })
+
+    return {
+      response: result.response,
+      nextPage: result.nextPage,
+      queryParams,
+    }
+  }
+
+  // Price sorting must cover the whole filtered result set, not only its
+  // first 100 items; otherwise prices and page counts are misleading.
+  // Fetch subsequent pages in small concurrent batches to limit load.
+  const chunkSize = 100
+  const first = await listProducts({
     pageParam: 1,
-    queryParams: {
-      ...queryParams,
-      limit: 100,
-    },
+    queryParams: { ...queryParams, limit: chunkSize },
     countryCode,
   })
+  const allProducts = [...first.response.products]
+  const totalCount = first.response.count
+  const totalChunks = Math.ceil(totalCount / chunkSize)
 
-  const sortedProducts = sortProducts(products, sortBy)
+  for (let start = 2; start <= totalChunks; start += 4) {
+    const pageNumbers = Array.from(
+      { length: Math.min(4, totalChunks - start + 1) },
+      (_, i) => start + i
+    )
+    const batches = await Promise.all(
+      pageNumbers.map((pageParam) =>
+        listProducts({
+          pageParam,
+          queryParams: { ...queryParams, limit: chunkSize },
+          countryCode,
+        })
+      )
+    )
 
+    for (const batch of batches) {
+      allProducts.push(...batch.response.products)
+    }
+  }
+
+  const sorted = sortProducts(allProducts, sortBy)
   const startIndex = (currentPage - 1) * limit
-  const endIndex = startIndex + limit
-
-  const paginatedProducts = sortedProducts.slice(startIndex, endIndex)
-
-  const nextPage = count > endIndex ? currentPage + 1 : null
-
+  const products = sorted.slice(startIndex, startIndex + limit)
   return {
-    response: {
-      products: paginatedProducts,
-      count,
-    },
-    nextPage,
+    response: { products, count: totalCount },
+    nextPage: startIndex + limit < totalCount ? currentPage + 1 : null,
     queryParams,
   }
 }
