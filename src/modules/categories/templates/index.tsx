@@ -7,6 +7,8 @@ import { SortOptions } from "@modules/store/components/refinement-list/sort-prod
 import PaginatedProducts from "@modules/store/templates/paginated-products"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import { listAllCategoryProducts } from "@lib/data/category-products"
+import { matchesCategoryFilter } from "@lib/util/category-filter"
 
 const categoryGuides: Record<string, { label: string; options: string[] }> = {
   laptops: {
@@ -35,7 +37,7 @@ const categoryGuides: Record<string, { label: string; options: string[] }> = {
   },
 }
 
-export default function CategoryTemplate({
+export default async function CategoryTemplate({
   category,
   sortBy,
   page,
@@ -64,6 +66,12 @@ export default function CategoryTemplate({
 
   const basePath = `/categories/${category.handle}`
   const guide = categoryGuides[category.handle ?? ""]
+  const categoryProducts = guide
+    ? await listAllCategoryProducts(countryCode, category.id)
+    : []
+  const visibleOptions = guide?.options.filter((option) =>
+    categoryProducts.some((product) => matchesCategoryFilter(product, option))
+  ) ?? []
   const activeQuery = (q || "").trim()
   const selected = (value: string) =>
     activeQuery.localeCompare(value, "es-PE", { sensitivity: "base" }) === 0
@@ -107,7 +115,7 @@ export default function CategoryTemplate({
             >
               Todos los modelos
             </LocalizedClientLink>
-            {guide.options.map((option) => (
+            {visibleOptions.map((option) => (
               <LocalizedClientLink
                 key={option}
                 href={selected(option) ? basePath : `${basePath}?q=${encodeURIComponent(option)}`}
@@ -123,7 +131,12 @@ export default function CategoryTemplate({
           </div>
           {activeQuery && (
             <p role="status" className="mt-3 text-xs text-neutral-600">
-              Mostrando productos relacionados con «{activeQuery}» dentro de {category.name}.
+              Filtro: «{activeQuery}» · {categoryProducts.filter((product) => matchesCategoryFilter(product, activeQuery)).length} modelos en {category.name}.
+            </p>
+          )}
+          {visibleOptions.length === 0 && (
+            <p className="mt-2 text-sm text-neutral-500">
+              Explora los productos disponibles en esta categoría.
             </p>
           )}
         </section>
