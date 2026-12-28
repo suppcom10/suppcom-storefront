@@ -1,114 +1,109 @@
 "use client"
 
-import { clx } from "@medusajs/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+
+type PaginationProps = {
+  page: number
+  totalPages: number
+  "data-testid"?: string
+}
 
 export function Pagination({
   page,
   totalPages,
-  'data-testid': dataTestid
-}: {
-  page: number
-  totalPages: number
-  'data-testid'?: string
-}) {
+  "data-testid": dataTestid,
+}: PaginationProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // Helper function to generate an array of numbers within a range
-  const arrayRange = (start: number, stop: number) =>
-    Array.from({ length: stop - start + 1 }, (_, index) => start + index)
+  if (totalPages <= 1) return null
 
-  // Function to handle page changes
-  const handlePageChange = (newPage: number) => {
-    const params = new URLSearchParams(searchParams)
-    params.set("page", newPage.toString())
-    router.push(`${pathname}?${params.toString()}`)
-  }
+  const current = Math.min(Math.max(page, 1), totalPages)
 
-  // Function to render a page button
-  const renderPageButton = (
-    p: number,
-    label: string | number,
-    isCurrent: boolean
-  ) => (
-    <button
-      key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
-      disabled={isCurrent}
-      onClick={() => handlePageChange(p)}
-    >
-      {label}
-    </button>
-  )
+  const goToPage = (target: number) => {
+    if (target < 1 || target > totalPages || target === current) return
 
-  // Function to render ellipsis
-  const renderEllipsis = (key: string) => (
-    <span
-      key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
-    >
-      ...
-    </span>
-  )
-
-  // Function to render page buttons based on the current page and total pages
-  const renderPageButtons = () => {
-    const buttons = []
-
-    if (totalPages <= 7) {
-      // Show all pages
-      buttons.push(
-        ...arrayRange(1, totalPages).map((p) =>
-          renderPageButton(p, p, p === page)
-        )
-      )
+    const params = new URLSearchParams(searchParams.toString())
+    if (target === 1) {
+      params.delete("page")
     } else {
-      // Handle different cases for displaying pages and ellipses
-      if (page <= 4) {
-        // Show 1, 2, 3, 4, 5, ..., lastpage
-        buttons.push(
-          ...arrayRange(1, 5).map((p) => renderPageButton(p, p, p === page))
-        )
-        buttons.push(renderEllipsis("ellipsis1"))
-        buttons.push(
-          renderPageButton(totalPages, totalPages, totalPages === page)
-        )
-      } else if (page >= totalPages - 3) {
-        // Show 1, ..., lastpage - 4, lastpage - 3, lastpage - 2, lastpage - 1, lastpage
-        buttons.push(renderPageButton(1, 1, 1 === page))
-        buttons.push(renderEllipsis("ellipsis2"))
-        buttons.push(
-          ...arrayRange(totalPages - 4, totalPages).map((p) =>
-            renderPageButton(p, p, p === page)
-          )
-        )
-      } else {
-        // Show 1, ..., page - 1, page, page + 1, ..., lastpage
-        buttons.push(renderPageButton(1, 1, 1 === page))
-        buttons.push(renderEllipsis("ellipsis3"))
-        buttons.push(
-          ...arrayRange(page - 1, page + 1).map((p) =>
-            renderPageButton(p, p, p === page)
-          )
-        )
-        buttons.push(renderEllipsis("ellipsis4"))
-        buttons.push(
-          renderPageButton(totalPages, totalPages, totalPages === page)
-        )
-      }
+      params.set("page", String(target))
     }
 
-    return buttons
+    const query = params.toString()
+    router.push(query ? `${pathname}?${query}` : pathname)
   }
 
-  // Render the component
+  const pages = Array.from(
+    new Set([
+      1,
+      totalPages,
+      current - 1,
+      current,
+      current + 1,
+      ...(current <= 3 ? [2, 3, 4] : []),
+      ...(current >= totalPages - 2 ? [totalPages - 3, totalPages - 2, totalPages - 1] : []),
+    ].filter((p) => p >= 1 && p <= totalPages))
+  ).sort((a, b) => a - b)
+
+  const buttonBase =
+    "inline-flex h-10 min-w-10 items-center justify-center rounded-xl border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] focus-visible:ring-offset-2"
+
   return (
-    <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
-    </div>
+    <nav
+      aria-label="Paginación de productos"
+      data-testid={dataTestid}
+      className="mt-12 flex w-full flex-col items-center gap-3 pb-6"
+    >
+      <p className="text-xs font-medium text-neutral-500">
+        Página {current} de {totalPages}
+      </p>
+
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={() => goToPage(current - 1)}
+          disabled={current === 1}
+          aria-label="Página anterior"
+          className={`${buttonBase} min-w-[44px] px-2.5 sm:px-4 disabled:cursor-not-allowed disabled:opacity-40 border-neutral-200 bg-white text-neutral-700 hover:border-[#E31837] hover:text-[#E31837]`}
+        >
+          <span aria-hidden="true">←</span>
+          <span className="ml-1 hidden sm:inline">Anterior</span>
+        </button>
+
+        {pages.map((p, index) => (
+          <div key={p} className="flex items-center gap-1.5 sm:gap-2">
+            {index > 0 && p - pages[index - 1] > 1 && (
+              <span aria-hidden="true" className="px-0.5 text-neutral-400">…</span>
+            )}
+            <button
+              type="button"
+              onClick={() => goToPage(p)}
+              disabled={p === current}
+              aria-label={`Página ${p}`}
+              aria-current={p === current ? "page" : undefined}
+              className={`${buttonBase} ${p === current
+                ? "border-[#E31837] bg-[#E31837] text-white shadow-sm"
+                : "border-neutral-200 bg-white text-neutral-700 hover:border-[#E31837] hover:text-[#E31837]"
+              } ${p !== current && p !== 1 && p !== totalPages && Math.abs(p - current) > 1 ? "hidden sm:inline-flex" : ""}`}
+            >
+              {p}
+            </button>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={() => goToPage(current + 1)}
+          disabled={current === totalPages}
+          aria-label="Página siguiente"
+          className={`${buttonBase} min-w-[44px] px-2.5 sm:px-4 disabled:cursor-not-allowed disabled:opacity-40 border-neutral-200 bg-white text-neutral-700 hover:border-[#E31837] hover:text-[#E31837]`}
+        >
+          <span className="mr-1 hidden sm:inline">Siguiente</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </nav>
   )
 }
