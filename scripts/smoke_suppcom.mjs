@@ -10,6 +10,8 @@ const paths = [
   ["/pe/store?page=10", "Catálogo - página 10"],
   ["/pe/store?q=MSI", "Búsqueda MSI"],
   ["/pe/categories/laptops", "Laptops"],
+  ["/pe/categories/laptops?q=ASUS", "Laptops ASUS"],
+  ["/pe/categories/laptops?q=HP", "Laptops HP"],
   ["/pe/categories/laptops?q=Lenovo", "Laptops Lenovo"],
   ["/pe/categories/memorias-ram", "RAM"],
   ["/pe/categories/memorias-ram?q=DDR5", "RAM DDR5"],
@@ -37,6 +39,14 @@ for (const [path, label] of paths) {
     if (/Application error: a server-side exception/i.test(text)) errors.push("NEXT_SERVER_ERROR")
     if (path.includes("/categories/") && !text.includes("category-page-title")) {
       errors.push("CATEGORY_MARKUP_NOT_FOUND")
+    }
+    if (path.includes("/categories/laptops?q=ASUS") &&
+      (/No encontramos productos para/i.test(text) || !text.includes("products-list"))) {
+      errors.push("ASUS_CATEGORY_FILTER_EMPTY")
+    }
+    if (path.includes("/categories/laptops?q=HP") &&
+      (/No encontramos productos para/i.test(text) || !text.includes("products-list"))) {
+      errors.push("HP_CATEGORY_FILTER_EMPTY")
     }
     if (path.includes("/products/") && /precio.*120[.,]39/i.test(text)) {
       errors.push("OLD_RAM_PRICE_STILL_VISIBLE")
