@@ -47,15 +47,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | Medusa Store"
-
-    const description = productCategory.description ?? `${title} category.`
+    const title = productCategory.name
+    const description =
+      productCategory.description ||
+      `Explora ${title.toLowerCase()} en SUPPCOM Perú. Compara características, precios en soles y consulta disponibilidad por WhatsApp.`
 
     return {
-      title: `${title} | Medusa Store`,
+      title,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: `/${params.countryCode}/categories/${params.category.join("/")}`,
       },
     }
   } catch (error) {
