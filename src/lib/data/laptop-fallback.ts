@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import { unstable_cache } from "next/cache"
+import { isActualLaptop } from "@lib/util/laptop-classification"
 
 /**
  * Emergency read-only fallback for the Laptops landing page.
@@ -58,25 +59,14 @@ const fetchPublishedLaptops = unstable_cache(
       for (const chunk of chunks) products.push(...chunk.products)
     }
 
-    const notebookTitle =
-      /\b(?:NB\s|NOTEBOOK|LAPTOP|ZBOOK|VICTUS|LEGION|LOQ|VIVOBOOK|ZENBOOK|THINKPAD|IDEAPAD|PROBOOK|ELITEBOOK|PAVILION|MACBOOK|LATITUDE|INSPIRON|PRECISION|NITRO|PREDATOR|TUF\s|ROG\s)\b/i
-    const notebookSku = /^NB(?:AS|W?HP|LV|LN|LE|AC|DL|MS|LEN|DE)/i
-    const obviousDesktop = /\b(?:THINKSTATION|DESKTOP|TOWER|SFF|AIO|ALL IN ONE|MINI PC|MONITOR|PANTALLA|PLACA MADRE|MAINBOARD|WKS)\b/i
-
-    const result = products.filter((product) => {
-      const title = product.title || ""
-      const sku = product.variants?.[0]?.sku || ""
-      if (notebookSku.test(sku)) return true
-      if (obviousDesktop.test(title) || /\bWS\b.*\bP2\b/i.test(title)) return false
-      return notebookTitle.test(title)
-    })
+    const result = products.filter(isActualLaptop)
 
     return result.filter(
       (product, index, all) =>
         all.findIndex((other) => other.id === product.id) === index
     )
   },
-  ["suppcom-published-laptops-catalog-v2"],
+  ["suppcom-published-laptops-catalog-v3"],
   { revalidate: 300 }
 )
 
