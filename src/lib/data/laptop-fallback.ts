@@ -61,11 +61,14 @@ const fetchPublishedLaptops = unstable_cache(
     const notebookTitle =
       /\b(?:NB\s|NOTEBOOK|LAPTOP|ZBOOK|VICTUS|LEGION|LOQ|VIVOBOOK|ZENBOOK|THINKPAD|IDEAPAD|PROBOOK|ELITEBOOK|PAVILION|MACBOOK|LATITUDE|INSPIRON|PRECISION|NITRO|PREDATOR|TUF\s|ROG\s)\b/i
     const notebookSku = /^NB(?:AS|W?HP|LV|LN|LE|AC|DL|MS|LEN|DE)/i
+    const obviousDesktop = /\b(?:THINKSTATION|DESKTOP|TOWER|SFF|AIO|ALL IN ONE|MINI PC|MONITOR|PANTALLA|PLACA MADRE|MAINBOARD|WKS)\b/i
 
     const result = products.filter((product) => {
       const title = product.title || ""
       const sku = product.variants?.[0]?.sku || ""
-      return notebookTitle.test(title) || notebookSku.test(sku)
+      if (notebookSku.test(sku)) return true
+      if (obviousDesktop.test(title) || /\bWS\b.*\bP2\b/i.test(title)) return false
+      return notebookTitle.test(title)
     })
 
     return result.filter(
@@ -73,7 +76,7 @@ const fetchPublishedLaptops = unstable_cache(
         all.findIndex((other) => other.id === product.id) === index
     )
   },
-  ["suppcom-published-laptops-catalog-v1"],
+  ["suppcom-published-laptops-catalog-v2"],
   { revalidate: 300 }
 )
 
