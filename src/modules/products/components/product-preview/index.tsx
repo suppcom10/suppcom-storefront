@@ -1,3 +1,5 @@
+import { laptopInfo } from "@lib/util/laptop-info"
+import { PhotoBrand, isSuppcomBranded } from "../../photo-brand"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
@@ -106,8 +108,10 @@ export default async function ProductPreview({
   region: HttpTypes.StoreRegion
 }) {
   const campaign = campaignCardCopy.get(product.handle ?? "")
-  const name = campaign?.title ?? cleanCommercialTitle(product)
-  const ramDetails = getRamDetails(product)
+  const laptop = laptopInfo(product)
+  const branded = isSuppcomBranded(product.thumbnail || product.images?.[0]?.url || "")
+  const name = laptop?.title ?? campaign?.title ?? cleanCommercialTitle(product)
+  const ramDetails = laptop ? null : getRamDetails(product)
   const summary =
     campaign?.summary ?? (ramDetails ? "" : technicalSummary(product))
   const price = getProductPrice({ product }).cheapestPrice
@@ -128,12 +132,15 @@ export default async function ProductPreview({
               Destacado
             </span>
           )}
+          <div className={branded ? "w-full" : "absolute top-0 w-[83%]"}>
           <Thumbnail
             thumbnail={product.thumbnail}
             images={product.images}
             size="full"
             className="transition-transform duration-300 group-hover:scale-[1.025]"
           />
+          </div>
+          {!branded && <PhotoBrand />}
         </div>
 
         <div className="mt-3 flex flex-1 flex-col">
@@ -156,7 +163,7 @@ export default async function ProductPreview({
           )}
 
           <h3
-            className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-neutral-900 transition-colors group-hover:text-[#E6003D]"
+            className="min-h-[2.5rem] text-sm font-bold leading-snug text-neutral-900 transition-colors group-hover:text-[#E6003D]"
             data-testid="product-title"
           >
             {name}
@@ -180,15 +187,15 @@ export default async function ProductPreview({
                 </span>
               )}
             </div>
-          ) : (
+          ) : laptop ? null : (
             <p className="mt-1 min-h-[2rem] line-clamp-2 text-[11px] leading-4 text-neutral-600">
               {summary || "\u00a0"}
             </p>
           )}
 
           <div className="mt-auto pt-3">
-            <p className="mb-2 text-[10px] font-medium text-neutral-500">
-              {priceOnHold ? "Cotización actualizada por WhatsApp" : "Consultar disponibilidad"}
+            <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Disponible
             </p>
             <div className="flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
               <div className="min-w-0 text-sm font-extrabold text-neutral-950 sm:text-base">

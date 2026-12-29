@@ -1,3 +1,4 @@
+import { laptopInfo, getSpecifications, type SpecKey } from "@lib/util/laptop-info"
 import React, { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -16,22 +17,6 @@ type ProductTemplateProps = {
   images: HttpTypes.StoreProductImage[]
 }
 
-type SpecKey = "CPU" | "RAM" | "SSD" | "GPU" | "LCD" | "SO"
-
-type SpecItem = {
-  label: string
-  value: string
-  icon: SpecKey
-}
-
-function findSpec(text: string, expressions: RegExp[]): string | null {
-  for (const expression of expressions) {
-    const match = text.match(expression)
-    if (match) return match[0].trim()
-  }
-  return null
-}
-
 // Referencia publica estable basada en el ID de Medusa.
 // No reemplaza el SKU interno utilizado por los pedidos y la sincronizacion.
 function createSuppcomReference(id: string): string {
@@ -43,119 +28,12 @@ function createSuppcomReference(id: string): string {
   return `SC-${(hash >>> 0).toString(36).toUpperCase().padStart(7, "0")}`
 }
 
-function normalizeProcessor(raw: string): string {
-  const clean = raw.trim().toUpperCase()
-
-  // Traduce códigos cortos de mayorista (ej. U7356H -> Intel Core Ultra 7)
-  if (/^U[3579]\d{3}[A-Z]*/i.test(clean)) {
-    const tier = clean.charAt(1)
-    const model = clean.slice(2)
-    return `Intel Core Ultra ${tier} (${model})`
-  }
-  if (/^CI[3579]\b/i.test(clean)) {
-    const tier = clean.charAt(2)
-    return `Intel Core i${tier}`
-  }
-  if (/^Ultra\s/i.test(raw)) {
-    return `Intel Core ${raw}`
-  }
-  if (/^Core\s+Ultra/i.test(raw)) {
-    return `Intel ${raw}`
-  }
-  return raw
-}
-
-function getSpecifications(product: HttpTypes.StoreProduct): SpecItem[] {
-  const source = [
-    product.title,
-    product.subtitle,
-    product.description,
-  ]
-    .filter(Boolean)
-    .join(" ")
-
-  const processorMatch = findSpec(source, [
-    /Intel\s+Core\s+Ultra\s+[3579]\s+\d{3}[A-Z0-9]*/i,
-    /\bCore\s+Ultra\s+[3579]\s+\d{3}[A-Z0-9]*/i,
-    /\bUltra\s+[3579]\s+\d{3}[A-Z0-9]*/i,
-    /Intel\s+Core\s+i[3579][-\s]?\d{4,5}[A-Z0-9]*/i,
-    /\bCore\s+i[3579][-\s]?\d{4,5}[A-Z0-9]*/i,
-    /AMD\s+Ryzen\s+(?:AI\s+)?[3579]\s+\d{4,5}[A-Z0-9]*/i,
-    /\bRyzen\s+[3579]\s+\d{4,5}[A-Z0-9]*/i,
-    /\bU[3579]\d{3}[A-Z]{1,2}\b/i,
-    /\bCI[3579]\b/i,
-  ])
-
-  const processor = processorMatch ? normalizeProcessor(processorMatch) : null
-
-  const ram =
-    findSpec(source, [
-      /\d{1,3}\s*GB\s*DDR[345]/i,
-      /\d{1,3}\s*GB\s*(?:RAM|LPDDR[345X]*)/i,
-    ]) ||
-    (() => {
-      // Detecta patrón de barra de mayorista: /32/1/ -> 32GB RAM
-      const slashMatch = source.match(/\/(8|16|24|32|48|64|96|128)\/(?:512|1|2|4)/)
-      return slashMatch ? `${slashMatch[1]}GB RAM` : null
-    })()
-
-  const storage =
-    findSpec(source, [
-      /\d+(?:\.\d+)?\s*(?:TB|GB)\s*(?:SSD|NVMe|M\.2)/i,
-      /(?:SSD|NVMe)\s*\d+(?:\.\d+)?\s*(?:TB|GB)/i,
-    ]) ||
-    (() => {
-      const slashStorage = source.match(/\/(?:8|16|24|32|48|64)\/(512GB|512|1TB|1|2TB|2)\b/i)
-      if (!slashStorage) return null
-      const val = slashStorage[1].toUpperCase()
-      if (val === "512") return "512GB SSD NVMe"
-      if (val === "1" || val === "2") return `${val}TB SSD NVMe`
-      return `${val} SSD`
-    })()
-
-  const graphics = findSpec(source, [
-    /(?:NVIDIA\s+)?(?:GeForce\s+)?RTX\s+(?:PRO\s+)?\d{3,4}(?:\s*Ada)?(?:\s*\d{1,2}\s*GB)?/i,
-    /(?:AMD\s+)?Radeon\s+RX\s+\d{3,4}[A-Za-z0-9 ]*/i,
-    /(?:AMD\s+)?Radeon\s+[A-Za-z0-9 ]{3,20}/i,
-    /Intel\s+(?:Arc|Iris\s+Xe)\s*[A-Za-z0-9]*/i,
-  ])
-
-  const display = findSpec(source, [
-    /\d{2}(?:\.\d)?\s*(?:"|”|''|pulgadas)?\s*[/ -]?\s*(?:WUXGA|WQXGA|FHD|QHD|UHD|OLED|IPS)/i,
-    /(?:WUXGA|WQXGA|FHD|QHD|UHD|OLED)\s*(?:IPS|OLED)?/i,
-    /\b1[34567](?:\.\d)?\s*(?:"|”|pulg)/i,
-  ])
-
-  const operatingSystem =
-    findSpec(source, [
-      /Windows\s+11\s+(?:Pro|Home)/i,
-      /Windows\s+11/i,
-      /Windows\s+10\s+(?:Pro|Home)/i,
-      /(?:Ubuntu|FreeDOS|Linux)/i,
-    ]) ||
-    (/\bW11P\b/i.test(source)
-      ? "Windows 11 Pro"
-      : /\bW11H?\b/i.test(source)
-      ? "Windows 11 Home"
-      : /\bUBU\b/i.test(source)
-      ? "Linux Ubuntu"
-      : null)
-
-  // Orden de prioridad de conversión en hardware: CPU -> GPU -> RAM -> SSD -> Pantalla -> SO
-  const rawList: { label: string; value: string | null; icon: SpecKey }[] = [
-    { label: "Procesador", value: processor, icon: "CPU" },
-    { label: "Tarjeta gráfica", value: graphics, icon: "GPU" },
-    { label: "Memoria RAM", value: ram, icon: "RAM" },
-    { label: "Almacenamiento", value: storage, icon: "SSD" },
-    { label: "Pantalla", value: display, icon: "LCD" },
-    { label: "Sistema operativo", value: operatingSystem, icon: "SO" },
-  ]
-
-  return rawList.filter((item): item is SpecItem => Boolean(item.value))
-}
-
 function SpecIcon({ type }: { type: SpecKey }) {
   switch (type) {
+    case "wifi":
+      return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M11 19h2"/></svg>
+    case "bt":
+      return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 11-6 5V2l6 5L6 18"/></svg>
     case "CPU":
       return (
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -212,7 +90,8 @@ export default function ProductTemplate({
   }
 
   const rawTitle = product.title || "Producto SUPPCOM"
-  const baseName = rawTitle.includes("/") ? rawTitle.split("/")[0].trim() : rawTitle
+  const laptop = laptopInfo(product)
+  const baseName = laptop?.heading || rawTitle.split("/")[0].trim()
 
   const rawDescription = product.description?.trim() || ""
 
@@ -220,19 +99,8 @@ export default function ProductTemplate({
     ? rawDescription.split("[@@@]")[0].replace(/<[^>]+>/g, "").trim()
     : null
 
-  const specs = getSpecifications(product)
+  const specs = laptop?.specs || getSpecifications(product)
   const variant = product.variants?.[0]
-  // Disponibilidad orientativa de Medusa; la verificación real se indica en metadata.
-  const medusaAvailability = (product.variants || []).some(
-    (item) =>
-      item.allow_backorder ||
-      item.manage_inventory === false ||
-      (typeof item.inventory_quantity === "number" && item.inventory_quantity > 0)
-  )
-  const stockVerified =
-    product.metadata?.stock_verified === true ||
-    typeof product.metadata?.stock_verified_at === "string"
-  const availabilityKnown = stockVerified && medusaAvailability
   const internalSupplierSku = variant?.sku
   const savedPublicCode = product.metadata?.suppcom_sku
   const publicCode =
@@ -250,7 +118,7 @@ export default function ProductTemplate({
     .map((s) => s.value)
     .join(" · ")
 
-  const displayTitle = shortHeadline || baseName
+  const displayTitle = laptop?.title || shortHeadline || baseName
   const photos = (images || []).filter(
     (item) => Boolean(item.url) && !item.url.includes("blanco.jpg")
   )
@@ -358,7 +226,7 @@ export default function ProductTemplate({
             {/* Título integrado: elimina el encabezado a todo lo ancho */}
             <header className="rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5 shadow-sm">
               <div className="flex flex-wrap items-center gap-1.5">
-                {product.subtitle && (
+                {!laptop && product.subtitle && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-[#FFF0F3] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#E6003D]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#E6003D]" />
                     {product.subtitle}
@@ -368,7 +236,7 @@ export default function ProductTemplate({
               <h1 className="mt-2 text-xl font-extrabold leading-tight tracking-tight text-gray-950 small:text-[24px]">
                 {displayTitle}
               </h1>
-              {keySummary && (
+              {!laptop && keySummary && (
                 <p className="mt-1.5 text-xs font-medium leading-5 text-gray-700">
                   {keySummary}
                 </p>
@@ -394,9 +262,9 @@ export default function ProductTemplate({
                 </span>
               </div>
 
-              {specs.length > 0 ? (
+              {laptop || specs.length > 0 ? (
                 <dl className="grid grid-cols-1 gap-2">
-                  {specs.map((spec) => (
+                  {(laptop?.summary || specs).map((spec) => (
                     <div
                       key={spec.label}
                       className="flex items-center gap-3.5 rounded-xl border border-gray-100 bg-[#FCFCFC] px-3 py-2.5 transition-colors hover:border-red-100 hover:bg-[#FFF9FA]"
@@ -443,16 +311,16 @@ export default function ProductTemplate({
                 <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-[#FFF5F7] to-white px-4 py-3">
                   <div>
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E6003D]">
-                      Precio referencial SUPPCOM
+                      Precio SUPPCOM
                     </p>
                     <p className="mt-0.5 text-[11px] text-gray-500">
-                      Precio en soles · IGV incluido · Confirmar vigencia
+                      Precio en soles · IGV incluido
                     </p>
                   </div>
 
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${availabilityKnown ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600"}`}>
-                    <span className={`h-2 w-2 rounded-full ${availabilityKnown ? "bg-emerald-500" : "bg-gray-400"}`} />
-                    {availabilityKnown ? "Stock verificado" : "Consultar disponibilidad"}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    Disponible
                   </span>
                 </div>
 
@@ -576,7 +444,7 @@ export default function ProductTemplate({
                       </div>
                     )}
 
-                    {product.subtitle && (
+                    {!laptop && product.subtitle && (
                       <div className="grid grid-cols-3 bg-white px-4 py-3">
                         <dt className="font-semibold text-gray-500">Marca / Línea</dt>
                         <dd className="col-span-2 font-medium text-gray-800">

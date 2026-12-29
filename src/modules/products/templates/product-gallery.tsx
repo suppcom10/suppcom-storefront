@@ -10,18 +10,7 @@ type ProductGalleryProps = {
   title: string
 }
 
-function isSuppcomBranded(url: string): boolean {
-  try {
-    const parsed = new URL(url)
-    return (
-      parsed.pathname.toLowerCase().includes("_suppcom") ||
-      parsed.hostname.endsWith(".r2.dev") ||
-      parsed.hostname === "imagenes.suppcom.pe"
-    )
-  } catch {
-    return url.toLowerCase().includes("_suppcom")
-  }
-}
+import { PhotoBrand, isSuppcomBranded } from "../photo-brand"
 
 export default function ProductGallery({ images, title }: ProductGalleryProps) {
   const [selected, setSelected] = useState(0)
@@ -98,8 +87,8 @@ export default function ProductGallery({ images, title }: ProductGalleryProps) {
 
   if (!photos.length) {
     return (
-      <div className="flex aspect-[5/4] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-xs text-gray-500">
-        Imagen no disponible
+      <div className="relative flex aspect-[5/4] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-xs text-gray-500">
+        Imagen no disponible<PhotoBrand />
       </div>
     )
   }
@@ -120,6 +109,7 @@ export default function ProductGallery({ images, title }: ProductGalleryProps) {
           aria-label="Ampliar fotografía del producto"
           className="relative block aspect-square w-full cursor-zoom-in overflow-hidden small:aspect-[5/4]"
         >
+          <span className={branded ? "absolute inset-0" : "absolute inset-x-0 top-0 bottom-[17%]"}>
           <Image
             key={active.id || active.url}
             src={active.url}
@@ -134,6 +124,8 @@ export default function ProductGallery({ images, title }: ProductGalleryProps) {
                 : "object-contain p-2 transition-transform duration-300 group-hover:scale-[1.06]"
             }
           />
+          </span>
+          {!branded && <PhotoBrand />}
         </button>
 
         {photos.length > 1 && (

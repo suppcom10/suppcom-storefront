@@ -1,4 +1,5 @@
 "use client"
+import { laptopInfo } from "@lib/util/laptop-info"
 
 import { addToCart } from "@lib/data/cart"
 import { needsPriceConfirmation } from "@lib/util/price-guard"
@@ -122,11 +123,11 @@ export default function ProductActions({
     selectedVariant?.title && selectedVariant.title !== "Default variant"
       ? ` (${selectedVariant.title})`
       : ""
-  const productName = product.title?.split("/")[0]?.trim() || product.title
+  const productName = laptopInfo(product)?.title || product.title?.split("/")[0]?.trim() || product.title
   const whatsappMessage =
     `Hola SUPPCOM, quiero comprar ${productName}${variantTitle}. ` +
     `Código SUPPCOM: ${suppcomCode}. ` +
-    `¿Me confirman disponibilidad, opciones de pago y entrega?`
+    `¿Qué opciones de pago y entrega tienen?`
 
   return (
     <>

@@ -1,4 +1,5 @@
 "use client"
+import { laptopInfo } from "@lib/util/laptop-info"
 
 import { Dialog, Transition } from "@headlessui/react"
 import { Button, clx } from "@medusajs/ui"
@@ -48,7 +49,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   const metadataTitle = product.metadata?.suppcom_title
   // Conservar el título original del proveedor en Medusa para la sincronización.
   // Mostrar al cliente solo el modelo comercial, sin códigos separados por '/'.
-  const commercialTitle =
+  const commercialTitle = laptopInfo(product)?.title ||
     (typeof metadataTitle === "string" && metadataTitle.trim()) ||
     (product.title || "Producto SUPPCOM").split("/")[0].trim()
 
