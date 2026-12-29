@@ -10,6 +10,8 @@ const paths = [
   ["/pe/store?page=10", "Catálogo - página 10"],
   ["/pe/store?q=MSI", "Búsqueda MSI"],
   ["/pe/categories/laptops", "Laptops"],
+  ["/pe/categories/laptops?page=2", "Laptops página 2"],
+  ["/pe/categories/laptops?page=3", "Laptops página 3"],
   ["/pe/categories/laptops?q=ASUS", "Laptops ASUS"],
   ["/pe/categories/laptops?q=HP", "Laptops HP"],
   ["/pe/categories/laptops?q=Acer", "Laptops Acer"],
@@ -57,7 +59,7 @@ for (const [path, label] of paths) {
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<[/]h3>/g)]
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
       const invalid = titles.filter((title) =>
-        /\b(TEROS|PORTACABLES|SHOULDER BAG|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER)\b/i.test(title)
+        /\b(TEROS|PORTACABLES|SHOULDER BAG|TOPLOADER|SLEEVE|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER|OEM|LICENCIA|SOFTWARE|WINDOWS HOME ENTRY|ANTIVIRUS)\b/i.test(title)
       )
       if (invalid.length) {
         errors.push("NON_LAPTOP_ITEMS_IN_LAPTOP_CATEGORY:" + invalid.join("|"))
@@ -83,6 +85,9 @@ for (const [path, label] of paths) {
     }
     if (path.includes("/store?page=10") && !text.includes("products-list")) {
       errors.push("CATALOG_PAGE_10_EMPTY")
+    }
+    if (path.startsWith("/pe/categories/laptops")) {
+      console.log("NOTEBOOK_CARD_SAMPLE", path, JSON.stringify([...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<[/]h3>/g)].slice(0,12).map((m)=>m[1])))
     }
     if (path.includes("/categories/laptops") && errors.length) {
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\/h3>/g)]
