@@ -12,6 +12,7 @@ const paths = [
   ["/pe/categories/laptops", "Laptops"],
   ["/pe/categories/laptops?q=ASUS", "Laptops ASUS"],
   ["/pe/categories/laptops?q=HP", "Laptops HP"],
+  ["/pe/categories/laptops?q=Acer", "Laptops Acer"],
   ["/pe/categories/laptops?q=Lenovo", "Laptops Lenovo"],
   ["/pe/categories/memorias-ram", "RAM"],
   ["/pe/categories/memorias-ram?q=DDR5", "RAM DDR5"],
@@ -49,6 +50,21 @@ for (const [path, label] of paths) {
         previewTitleCount: (text.match(/data-testid="product-title"/g) || []).length,
         previewContexts: [...text.matchAll(/data-testid="product-title"/g)].slice(0,3).map((match) => text.slice(match.index,match.index + 220)),
       }))
+    }
+    if (path.startsWith("/pe/categories/laptops")) {
+      // Regression: category and Acer button must NEVER present laptop bags,
+      // cable organisers, backpacks or desktop workstations as notebooks.
+      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\\/h3>/g)]
+        .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
+      const invalid = titles.filter((title) =>
+        /\\b(TEROS|PORTACABLES|SHOULDER BAG|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER)\\b/i.test(title)
+      )
+      if (invalid.length) {
+        errors.push("NON_LAPTOP_ITEMS_IN_LAPTOP_CATEGORY:" + invalid.join("|"))
+      }
+      if (path.includes("q=Acer") && text.includes("products-list") && !titles.length) {
+        errors.push("ACER_GRID_WITHOUT_VISIBLE_TITLES")
+      }
     }
     if (path === "/pe/categories/laptops" && (!text.includes("products-list") || text.includes("No hay productos disponibles"))) {
       errors.push("LAPTOP_CATEGORY_HAS_NO_PRODUCTS")
