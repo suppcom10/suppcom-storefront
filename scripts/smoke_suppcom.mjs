@@ -54,7 +54,7 @@ for (const [path, label] of paths) {
     if (path.startsWith("/pe/categories/laptops")) {
       // Regression: category and Acer button must NEVER present laptop bags,
       // cable organisers, backpacks or desktop workstations as notebooks.
-      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\\/h3>/g)]
+      const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<[/]h3>/g)]
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
       const invalid = titles.filter((title) =>
         /\b(TEROS|PORTACABLES|SHOULDER BAG|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER)\b/i.test(title)
