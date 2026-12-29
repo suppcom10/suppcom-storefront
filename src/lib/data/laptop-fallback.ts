@@ -76,7 +76,7 @@ const fetchPublishedLaptops = unstable_cache(
         all.findIndex((other) => other.id === product.id) === index
     )
   },
-  ["suppcom-published-laptops-catalog-v1"],
+  ["suppcom-published-laptops-catalog-v2"],
   { revalidate: 300 }
 )
 
