@@ -57,7 +57,7 @@ for (const [path, label] of paths) {
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<\\/h3>/g)]
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
       const invalid = titles.filter((title) =>
-        /\\b(TEROS|PORTACABLES|SHOULDER BAG|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER)\\b/i.test(title)
+        /\b(TEROS|PORTACABLES|SHOULDER BAG|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|MONITOR|CABLE|COOLER)\b/i.test(title)
       )
       if (invalid.length) {
         errors.push("NON_LAPTOP_ITEMS_IN_LAPTOP_CATEGORY:" + invalid.join("|"))
