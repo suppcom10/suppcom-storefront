@@ -2,6 +2,7 @@ import { cache } from "react"
 import { HttpTypes } from "@medusajs/types"
 import { listProducts } from "./products"
 import { listPublishedLaptopsFallback } from "./laptop-fallback"
+import { isActualLaptop } from "@lib/util/laptop-classification"
 
 // The backend's search query can fail when combined with category_id.
 // Fetch real members of this one category, then search by manufacturer/type.
@@ -52,13 +53,17 @@ export const listAllCategoryProducts = cache(async (
     }
   }
 
-  if (!products.length && categoryHandle === "laptops") {
+  const validCategoryProducts = categoryHandle === "laptops"
+    ? products.filter(isActualLaptop)
+    : products
+
+  if (!validCategoryProducts.length && categoryHandle === "laptops") {
     // Keep the landing page and brand filters usable until Medusa\u0027s
     // storefront category associations are repaired.
     return listPublishedLaptopsFallback(countryCode)
   }
 
-  return products.filter((product, index, arr) =>
+  return validCategoryProducts.filter((product, index, arr) =>
     arr.findIndex((value) => value.id === product.id) === index
   )
 })
