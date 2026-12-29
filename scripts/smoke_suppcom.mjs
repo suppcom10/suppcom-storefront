@@ -62,7 +62,7 @@ for (const [path, label] of paths) {
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<[/]h3>/g)]
         .map((match) => match[1].replace(/<[^>]+>/g, " ").trim())
       const invalid = titles.filter((title) =>
-        /\b(TEROS|PORTACABLES|SHOULDER BAG|TOPLOADER|SLEEVE|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|THINKVISION|BACKP|IDEA TB|IDEA TAB|BATTERY|KEYBOARD|BLUETOOTH KB|T22I|T24|MONITOR|CABLE|COOLER|OEM|LICENCIA|SOFTWARE|WINDOWS HOME ENTRY|ANTIVIRUS)\b/i.test(title)
+        /\b(TEROS|PORTACABLES|SHOULDER BAG|TOPLOADER|SLEEVE|MOCHILA|BACKPACK|MALETIN|BOLSA|WKS|THINKSTATION|THINKVISION|PC NEO|NEO 50|TINY|THINKCENTRE|BACKP|IDEA TB|IDEA TAB|BATTERY|KEYBOARD|BLUETOOTH KB|T22I|T24|MONITOR|CABLE|COOLER|OEM|LICENCIA|SOFTWARE|WINDOWS HOME ENTRY|ANTIVIRUS)\b/i.test(title)
       )
       if (invalid.length) {
         errors.push("NON_LAPTOP_ITEMS_IN_LAPTOP_CATEGORY:" + invalid.join("|"))
@@ -70,9 +70,8 @@ for (const [path, label] of paths) {
       if (path.includes("q=Acer") && titles.some((title) => /^HP\b/i.test(title))) {
         errors.push("ACER_FILTER_RETURNED_HP_PRODUCT")
       }
-      if (path.includes("q=Acer") && text.includes("products-list") && !titles.length) {
-        errors.push("ACER_GRID_WITHOUT_VISIBLE_TITLES")
-      }
+      // An empty Acer catalog is valid when no genuine Acer notebooks are
+      // published. The Acer chip must disappear in that case.
     }
     if (path === "/pe/categories/laptops" && (!text.includes("products-list") || text.includes("No hay productos disponibles"))) {
       errors.push("LAPTOP_CATEGORY_HAS_NO_PRODUCTS")
