@@ -54,6 +54,9 @@ for (const [path, label] of paths) {
       }))
     }
     if (path.startsWith("/pe/categories/laptops")) {
+      if (!text.includes('data-suppcom-category-version="strict-laptop-v4"')) {
+        errors.push("STALE_CATEGORY_RENDER_OR_UNDEPLOYED_FIX")
+      }
       // Regression: category and Acer button must NEVER present laptop bags,
       // cable organisers, backpacks or desktop workstations as notebooks.
       const titles = [...text.matchAll(/data-testid="product-title"[^>]*>([^<]*)<[/]h3>/g)]

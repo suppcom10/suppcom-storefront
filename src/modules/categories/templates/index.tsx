@@ -9,7 +9,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { HttpTypes } from "@medusajs/types"
 import { listAllCategoryProducts } from "@lib/data/category-products"
 import { matchesCategoryFilter } from "@lib/util/category-filter"
-import { matchesLaptopBrand } from "@lib/util/laptop-classification"
+import { matchesLaptopBrand, isActualLaptop } from "@lib/util/laptop-classification"
 
 const categoryGuides: Record<string, { label: string; options: string[] }> = {
   laptops: {
@@ -68,7 +68,11 @@ export default async function CategoryTemplate({
   const basePath = `/categories/${category.handle}`
   const guide = categoryGuides[category.handle ?? ""]
   const assignedIds = (category.products || []).map((product) => product.id).filter(Boolean)
-  const categoryProducts = await listAllCategoryProducts(countryCode, category.id, assignedIds, category.handle)
+  const fetchedCategoryProducts = await listAllCategoryProducts(countryCode, category.id, assignedIds, category.handle)
+  // Defense in depth: never render non-notebook products in the Laptops UI.
+  const categoryProducts = category.handle === "laptops"
+    ? fetchedCategoryProducts.filter(isActualLaptop)
+    : fetchedCategoryProducts
   const categoryMatches = (product: HttpTypes.StoreProduct, term: string) =>
     category.handle === "laptops" ? matchesLaptopBrand(product, term) : matchesCategoryFilter(product, term)
   const visibleOptions = guide?.options.filter((option) =>
@@ -79,7 +83,7 @@ export default async function CategoryTemplate({
     activeQuery.localeCompare(value, "es-PE", { sensitivity: "base" }) === 0
 
   return (
-    <div className="content-container py-6 small:py-8" data-testid="category-container">
+    <div className="content-container py-6 small:py-8" data-testid="category-container" data-suppcom-category-version="strict-laptop-v4">
       <header className="mb-5 rounded-2xl border border-neutral-200 bg-white px-5 py-5 shadow-sm small:px-7">
         <nav aria-label="Ruta de categorías" className="mb-3 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
           <LocalizedClientLink href="/store" className="hover:text-[#E31837]">
