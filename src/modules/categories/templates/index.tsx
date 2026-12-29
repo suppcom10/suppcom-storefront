@@ -9,6 +9,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { HttpTypes } from "@medusajs/types"
 import { listAllCategoryProducts } from "@lib/data/category-products"
 import { matchesCategoryFilter } from "@lib/util/category-filter"
+import { matchesLaptopBrand } from "@lib/util/laptop-classification"
 
 const categoryGuides: Record<string, { label: string; options: string[] }> = {
   laptops: {
@@ -68,8 +69,10 @@ export default async function CategoryTemplate({
   const guide = categoryGuides[category.handle ?? ""]
   const assignedIds = (category.products || []).map((product) => product.id).filter(Boolean)
   const categoryProducts = await listAllCategoryProducts(countryCode, category.id, assignedIds, category.handle)
+  const categoryMatches = (product: HttpTypes.StoreProduct, term: string) =>
+    category.handle === "laptops" ? matchesLaptopBrand(product, term) : matchesCategoryFilter(product, term)
   const visibleOptions = guide?.options.filter((option) =>
-    categoryProducts.some((product) => matchesCategoryFilter(product, option))
+    categoryProducts.some((product) => categoryMatches(product, option))
   ) ?? []
   const activeQuery = (q || "").trim()
   const selected = (value: string) =>
@@ -130,7 +133,7 @@ export default async function CategoryTemplate({
           </div>
           {activeQuery && (
             <p role="status" className="mt-3 text-xs text-neutral-600">
-              Filtro: «{activeQuery}» · {categoryProducts.filter((product) => matchesCategoryFilter(product, activeQuery)).length} modelos en {category.name}.
+              Filtro: «{activeQuery}» · {categoryProducts.filter((product) => categoryMatches(product, activeQuery)).length} modelos en {category.name}.
             </p>
           )}
           {visibleOptions.length === 0 && (
@@ -164,6 +167,7 @@ export default async function CategoryTemplate({
               page={pageNumber}
               q={activeQuery}
               categoryId={category.id}
+              categoryHandle={category.handle}
               prefetchedCategoryProducts={categoryProducts}
               countryCode={countryCode}
             />
